@@ -1,0 +1,14 @@
+{
+  "formato": 1,
+  "id": "finanzas",
+  "nombre": "Cuentas Claras",
+  "descripcion": "Apunta un gasto en una línea y mira si ganas o pierdes.",
+  "version": "1.2.0",
+  "autor": "Sergi Mas Sabatés",
+  "licencia": "MIT",
+  "permisos": ["tareas.leer", "chat.proponer", "chat.escuchar", "gastos.leer"],
+  "escucha": {
+    "cuando": "dice que ha gastado, pagado, comprado, cobrado o invertido dinero suyo o de sus proyectos, con su importe. Importe en euros (si fue en otra moneda, lo que le cobró el banco). «tipo»: gasto, ingreso o inversion. «cada»: vacío si fue una vez; mes o año si se repite",
+    "ejemplo": { "apuntes": [{ "concepto": "Café con un cliente", "importe": 5, "fecha": "2026-12-22", "tipo": "gasto", "cada": "" }] }
+  }
+}

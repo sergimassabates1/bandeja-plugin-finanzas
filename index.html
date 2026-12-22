@@ -1,0 +1,1222 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuentas Claras</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;padding:16px 18px 56px;background:var(--panel);color:var(--text);font:13px/1.45 var(--font)}
+main{max-width:860px;margin:0 auto}
+h1{font-size:14px;font-weight:600;margin:0}
+h2{font-size:12.5px;font-weight:600;margin:22px 0 6px}
+p{margin:0 0 8px}
+button,select,input,textarea{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:32px;padding:5px 10px;max-width:100%}
+button{cursor:pointer}
+button:hover,select:hover{background:var(--hover)}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:500}
+button.lnk{border:0;background:none;padding:0 4px;color:var(--accent);min-height:28px}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.apuntar{display:flex;gap:8px;margin:12px 0 0}
+.apuntar input{flex:1;min-width:0;min-height:44px;font-size:15px}
+.apuntar button{min-height:44px}
+.leido{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.leido select,.leido input{font-size:12px;border-radius:999px;min-height:28px;padding:2px 8px}
+.leido input{width:9.5em}
+.leido .imp{width:7em;font-family:var(--mono)}
+.gris{color:var(--muted);font-size:12px}
+.fichas{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 10px}
+.fichas button{border-radius:999px;font-size:12px;min-height:28px;padding:2px 11px}
+[aria-pressed="true"],[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.cifras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:12px}
+.cifras div{padding:10px 12px;border-left:1px solid var(--line);min-width:0}
+.cifras div:first-child{border-left:0}
+.cifras b{display:block;font:600 18px/1.3 var(--mono);overflow-wrap:anywhere}
+.cifras span{color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:16px 0 0;overflow-x:auto}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;white-space:nowrap;color:var(--muted);min-height:38px}
+.tabs button[aria-selected="true"]{border-bottom-color:var(--accent);color:var(--text);font-weight:600}
+.periodo{display:flex;justify-content:flex-end;margin:10px 0 0}
+.explica{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
+.fila{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;min-height:40px;padding:8px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;text-align:left}
+.fila>span:first-child{min-width:0;overflow-wrap:anywhere}
+.fila small{display:block;color:var(--muted);font-size:11.5px}
+.n{font-family:var(--mono);white-space:nowrap}
+.total{font-weight:600}
+.sub{background:var(--hover);border-radius:12px;padding:2px 10px;margin:4px 0 8px}
+.sub .fila:last-child{border-bottom:0}
+.mal{color:var(--urgent)}
+.bien{color:var(--ok)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.barras{display:flex;gap:6px;align-items:flex-end;height:96px;border-bottom:1px solid var(--line);margin-top:8px}
+.mes{flex:1;display:flex;gap:2px;align-items:flex-end;justify-content:center;height:100%;min-width:0}
+.mes i{width:40%;max-width:18px;background:var(--accent);border-radius:3px 3px 0 0}
+.mes i.ing{background:var(--ok)}
+.ejes{display:flex;gap:6px;color:var(--muted);font-size:11px}
+.ejes span{flex:1;text-align:center;overflow:hidden}
+.acc{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+textarea{width:100%;min-height:110px;font-family:var(--mono);font-size:12px}
+.vista{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+.prev{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.prev .sel{grid-column:2/4;display:flex;gap:6px;flex-wrap:wrap}
+.prev input[type=checkbox]{min-height:0}
+.edit{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0}
+#aviso{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);display:flex;gap:8px;align-items:center;padding:4px 8px 4px 12px;background:var(--panel);border:1px solid var(--accent);border-radius:999px}
+@media (max-width:640px){
+body{padding:12px 12px 56px}
+input,select,textarea{font-size:16px!important}
+.cifras{grid-template-columns:1fr 1fr}
+.cifras div:nth-child(3){border-left:0}
+.cifras div:nth-child(n+3){border-top:1px solid var(--line)}
+.dos{grid-template-columns:1fr;gap:0}
+button{min-height:38px}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="cab"><h1>Cuentas Claras</h1><button type="button" class="lnk" id="abrirPegar">Pegar extracto o facturas</button></div>
+  <div class="apuntar">
+    <input id="linea" type="text" autocomplete="off" aria-label="Apunta un gasto, ingreso o inversión" placeholder="29 servidor de la web cada mes" disabled>
+    <button type="button" class="pri" id="apuntar" disabled>Apuntar</button>
+  </div>
+  <div class="leido" id="leido"></div>
+  <p class="gris" id="pista">Escribe como hablas: «12,50 dominio ayer», «cobro 300 de un cliente», «invierto 1000».</p>
+  <p class="explica mal" id="error" role="alert" hidden></p>
+  <section class="vista" id="pegar" hidden></section>
+  <div class="fichas" id="proyectos" role="group" aria-label="Proyecto"></div>
+  <div class="cifras" id="cifras"></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="cuerpo" role="tabpanel"></div>
+  <p class="gris">Vista de gestión, no contabilidad oficial: los importes llevan el IVA incluido y el equipo se reparte en 4 años.</p>
+  <div id="aviso" role="status" hidden></div>
+</main>
+<script id="motor">
+"use strict";
+// El motor: sin pantalla y sin red. Cada apunte se convierte en asientos de partida doble y de ahí salen todas las cifras.
+(function (G) {
+  const CUENTAS = {
+    "102": "Capital (lo que has puesto)", "170": "Préstamos", "217": "Equipos informáticos", "281": "Desgaste del equipo (amortización)",
+    "572": "Dinero en la cuenta", "602": "Compras y materiales", "621": "Alquileres", "623": "Profesionales (gestoría, diseño…)",
+    "625": "Seguros", "626": "Comisiones del banco y de pagos", "627": "Publicidad", "628": "Suministros", "629": "Servidores, software y otros servicios",
+    "631": "Tasas e impuestos", "640": "Sueldos", "642": "Cuota de autónomos y Seguridad Social", "662": "Intereses",
+    "681": "Amortización del equipo", "705": "Ventas y servicios", "740": "Subvenciones", "759": "Otros ingresos",
+  };
+  // [id, nombre, cuenta, palabras que la delatan]
+  const CATEGORIAS = [
+    ["servidores", "Servidores y nube", "629", "servidor|hosting|vercel|hetzner|aws|cloudflare|supabase|netlify|render|railway|gpu en la nube"],
+    ["ia", "IA", "629", "claude|anthropic|openai|chatgpt|cursor|copilot|gemini|midjourney|openrouter|ia"],
+    ["software", "Software y suscripciones", "629", "software|suscripcion|licencia|figma|notion|github|google workspace|slack|adobe"],
+    ["dominios", "Dominios y correo", "629", "dominio|namecheap|godaddy|porkbun|correo|email"],
+    ["publicidad", "Publicidad", "627", "anuncio|anuncios|ads|publicidad|marketing|campana|influencer|feria|stand"],
+    ["profesionales", "Gestoría y profesionales", "623", "gestor|gestoria|abogado|notaria|disenador|freelance|asesor"],
+    ["autonomos", "Cuota de autónomos", "642", "autonomo|autonomos|reta|seguridad social"],
+    ["sueldos", "Sueldos", "640", "sueldos?|nominas?|salarios?"],
+    ["materiales", "Compras y materiales", "602", "material|materiales|filamento|resina|stock|mercancia|embalaje|impresion"],
+    ["comisiones", "Comisiones", "626", "comision|stripe|paypal|paddle|banco"],
+    ["alquiler", "Alquiler", "621", "alquiler|coworking|oficina"],
+    ["suministros", "Luz, internet y suministros", "628", "luz|electricidad|internet|fibra|telefono"],
+    ["seguros", "Seguros", "625", "seguro"],
+    ["tasas", "Tasas e impuestos", "631", "tasas?|impuestos?|registro|oepm|euipo"],
+    ["intereses", "Intereses", "662", "interes|intereses"],
+    ["otros", "Otros gastos", "629", ""],
+  ];
+  const INGRESOS = [["ventas", "Ventas y servicios", "705"], ["subvenciones", "Subvenciones", "740"], ["otros-ingresos", "Otros ingresos", "759"]];
+  const TIPOS = { gasto: "Gasto", ingreso: "Ingreso", aporte: "Inversión", retirada: "Retirada", prestamo: "Préstamo recibido", devol: "Devolución de préstamo", equipo: "Compra de equipo" };
+  const LINEAS_PYG = [
+    ["ventas", "Ventas y servicios", ["70"]],
+    ["otrosing", "Otros ingresos y subvenciones", ["74", "75"]],
+    ["compras", "Compras y materiales", ["60"]],
+    ["personal", "Sueldos y cuotas", ["64"]],
+    ["explotacion", "Servicios y otros gastos", ["62", "63"]],
+    ["amortizacion", "Desgaste del equipo", ["68"]],
+    ["financiero", "Intereses", ["66"]],
+  ];
+  const ANIOS_EQUIPO = 4;
+
+  const llano = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const pegado = (s) => llano(s).replace(/[^a-z0-9]/g, "");
+  const dos = (n) => String(n).padStart(2, "0");
+  const iso = (a, m, d) => `${a}-${dos(m)}-${dos(d)}`;
+  const diasDe = (a, m) => new Date(Date.UTC(a, m, 0)).getUTCDate();
+  function fechaValida(a, m, d) { return m >= 1 && m <= 12 && d >= 1 && d <= diasDe(a, m); }
+  function sumaDias(f, n) { const t = new Date(`${f}T00:00:00Z`); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
+  // El mismo día `k` meses después; el 31 cae en el último día del mes corto.
+  function sumaMeses(f, k) {
+    const [a, m, d] = f.split("-").map(Number);
+    const total = a * 12 + m - 1 + k;
+    const na = Math.floor(total / 12), nm = (total % 12) + 1;
+    return iso(na, nm, Math.min(d, diasDe(na, nm)));
+  }
+
+  // «1.234,56», «1,234.56», «12.5», «-29,00 €» → céntimos, o null.
+  function centimos(txt) {
+    let s = String(txt === null || txt === undefined ? "" : txt).replace(/[€\s\u00a0]|eur(os)?/gi, "").replace("−", "-");
+    if (!/^[+-]?\d[\d.,]*$/.test(s)) return null;
+    const coma = s.lastIndexOf(","), punto = s.lastIndexOf(".");
+    let dec = "";
+    if (coma >= 0 && punto >= 0) dec = coma > punto ? "," : ".";
+    else if (coma >= 0 || punto >= 0) {
+      const c = coma >= 0 ? "," : ".";
+      const trozos = s.split(c);
+      // Un solo separador con tres cifras detrás son miles («1.000»); con una o dos, decimales.
+      if (trozos.length === 2 && trozos[1].length !== 3) dec = c;
+    }
+    s = dec ? s.split(dec === "," ? "." : ",").join("").replace(dec, ".") : s.replace(/[.,]/g, "");
+    const v = Math.round(Number(s) * 100);
+    return Number.isFinite(v) && Math.abs(v) < 1e12 ? v : null;
+  }
+
+  // Fecha suelta: 2026-11-12, 12/11, 12-11-26, «hoy», «ayer».
+  function leerFecha(txt, hoy) {
+    let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(txt);
+    if (m) return fechaValida(+m[1], +m[2], +m[3]) ? iso(+m[1], +m[2], +m[3]) : null;
+    m = /^(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2,4}))?$/.exec(txt);
+    if (m) {
+      let a = m[3] ? +m[3] : +hoy.slice(0, 4);
+      if (a < 100) a += 2000;
+      if (!fechaValida(a, +m[2], +m[1])) return null;
+      const f = iso(a, +m[2], +m[1]);
+      return !m[3] && f > hoy ? iso(a - 1, +m[2], Math.min(+m[1], diasDe(a - 1, +m[2]))) : f;
+    }
+    return null;
+  }
+
+  const tiene = (texto, patron) => !!patron && new RegExp(`(^|[^a-z0-9])(${patron})(?![a-z0-9])`).test(texto);
+  const VACIAS = ["suscripcion", "mensualidad", "renovacion", "plan", "pago", "compra", "cuota", "del", "las", "los", "con", "por", "para", "recibo", "factura", "tarjeta", "transferencia", "bizum", "adeudo", "domiciliacion", "cargo", "abono", "ingreso", "cobro", "gasto", "sepa", "recibido", "emitida", "favor"];
+  const clave = (concepto) => (llano(concepto).match(/[a-z][a-z0-9]{2,}/g) || []).find((p) => !VACIAS.includes(p)) || "";
+  const MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  const categoriaDe = (texto) => (CATEGORIAS.find((c) => tiene(llano(texto), c[3])) || CATEGORIAS[CATEGORIAS.length - 1])[0];
+  function proyectoDe(texto, proyectos) {
+    const t = ` ${llano(texto)} `;
+    const palabras = t.split(/[^a-z0-9]+/).filter(Boolean);
+    let mejor = "";
+    for (const p of proyectos) {
+      const k = pegado(p);
+      if (!k) continue;
+      // Una, dos o tres palabras seguidas: «mi web» es «mi-web»; «web» no está en «webinar».
+      const esta = palabras.some((_, i) => [1, 2, 3].some((n) => palabras.slice(i, i + n).join("") === k));
+      if (esta && k.length > pegado(mejor).length) mejor = p;
+    }
+    return mejor;
+  }
+
+  // Una línea escrita como se habla → un apunte, o null si no hay importe.
+  function entender(linea, ctx) {
+    let resto = ` ${String(linea || "").trim()} `.normalize("NFC");
+    const bajo = () => llano(resto);
+    const quitar = (re) => {
+      const m = re.exec(bajo());
+      if (!m) return null;
+      // Sobre la forma NFC, `llano` conserva la longitud de las letras del español.
+      resto = resto.slice(0, m.index) + " " + resto.slice(m.index + m[0].length);
+      return m;
+    };
+    if (/\$|€\s*usd|\busd\b|\bdolar|£|\bgbp\b|\blibras\b/.test(llano(resto))) return { error: "Apunta lo que te cobró el banco, en euros." };
+    let repite = "";
+    if (quitar(/(cada mes|al mes|mensual(mente)?|\/\s?mes)(?![a-z])/)) repite = "m";
+    else if (quitar(/(cada ano|al ano|anual(mente)?|\/\s?ano)(?![a-z])/)) repite = "y";
+    let fecha = ctx.hoy;
+    const [anio, mes] = ctx.hoy.split("-").map(Number);
+    const largo = new RegExp(`(?<![a-z0-9])(?:el )?(\\d{1,2}) de (${MES.join("|")})(?: (?:de |del )?(\\d{4}))?(?![a-z0-9])`);
+    const dicha = largo.exec(bajo());
+    if (quitar(/(?<![a-z])anteayer(?![a-z])/)) fecha = sumaDias(ctx.hoy, -2);
+    else if (quitar(/(?<![a-z])ayer(?![a-z])/)) fecha = sumaDias(ctx.hoy, -1);
+    else if (quitar(/(?<![a-z])hoy(?![a-z])/)) fecha = ctx.hoy;
+    else if (dicha) {
+      const d = +dicha[1], m = MES.indexOf(dicha[2]) + 1;
+      let a = dicha[3] ? +dicha[3] : anio;
+      if (!dicha[3] && iso(a, m, d) > ctx.hoy) a -= 1;
+      if (fechaValida(a, m, d)) { fecha = iso(a, m, d); quitar(largo); }
+    } else {
+      const m = /(^|\s)(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\/\d{1,2}(\/\d{2,4})?)(?=\s)/.exec(resto);
+      const f = m && leerFecha(m[2], ctx.hoy);
+      const el = !f && /(?<![a-z])el (?:dia )?(\d{1,2})(?![a-z0-9.,€/])(?!\s*(€|eur))/.exec(bajo());
+      if (f) { fecha = f; resto = resto.replace(m[2], " "); }
+      else if (el && +el[1] >= 1 && +el[1] <= 31) {
+        // «el 15»: el de este mes; si aún no ha llegado, el del anterior.
+        let base = `${ctx.hoy.slice(0, 7)}-01`;
+        if (iso(anio, mes, Math.min(+el[1], diasDe(anio, mes))) > ctx.hoy) base = sumaMeses(base, -1);
+        const [a, mm] = base.split("-").map(Number);
+        fecha = iso(a, mm, Math.min(+el[1], diasDe(a, mm)));
+        resto = resto.slice(0, el.index) + " " + resto.slice(el.index + el[0].length);
+      }
+    }
+    // El importe: el que lleve «€»; si no, entre los números sueltos, el que tenga decimales o el mayor.
+    const proyecto = proyectoDe(resto, ctx.proyectos || []);
+    // El nombre del proyecto fuera antes de seguir: sus números no son el importe y «app móvil» no es software.
+    if (proyecto) {
+      const k = pegado(proyecto), palabras = resto.split(/\s+/).filter(Boolean);
+      for (let n = 3; n >= 1; n--) {
+        for (let i = 0; i + n <= palabras.length; i++) if (pegado(palabras.slice(i, i + n).join("")) === k) palabras.splice(i, n);
+      }
+      resto = ` ${palabras.join(" ")} `;
+    }
+    const NUM = "[+-]?\\d+(?:[.,]\\d{3})*(?:[.,]\\d{1,2})?";
+    const EUR = "\\s?(€|euros?(?![a-z])|eur(?![a-z]))";
+    // «1 200 €» solo al principio: en «iphone 15 899 €» el 15 es el modelo.
+    let m = new RegExp(`^(\\s*)([+-]?\\d{1,3}(?: \\d{3})+(?:,\\d{1,2})?)${EUR}`, "i").exec(resto) || new RegExp(`(^|\\s)(${NUM})${EUR}`, "i").exec(resto);
+    let dudoso = !!m && /\d\s*$/.test(resto.slice(0, m.index));
+    if (!m) {
+      let todos = [...resto.matchAll(new RegExp(`(^|\\s)(${NUM})(?=\\s|$)`, "g"))];
+      dudoso = todos.length > 1;
+      // «12 dominio 2026»: un año no es el importe si hay otro número.
+      if (dudoso && todos.some((x) => !/^20[2-3]\d$/.test(x[2]))) todos = todos.filter((x) => !/^20[2-3]\d$/.test(x[2]));
+      const peso = (x) => (/[.,]\d{1,2}$/.test(x[2]) ? 1e15 : 0) + Math.abs(centimos(x[2]) || 0);
+      m = todos.sort((a, b) => peso(b) - peso(a))[0];
+    }
+    if (!m) return null;
+    let c = centimos(m[2].replace(/ /g, ""));
+    if (!c) return null;
+    resto = resto.slice(0, m.index) + " " + resto.slice(m.index + m[0].length);
+    const mas = m[2].startsWith("+");
+    c = Math.abs(c);
+    let tipo = "gasto", paga = "";
+    if (quitar(/(desde|con) la (cuenta|caja)( del proyecto)?/) || quitar(/de la caja/)) paga = "caja";
+    else if (quitar(/(de|desde) mi (bolsillo|cuenta)/)) paga = "yo";
+    const sinProyecto = resto;
+    const t = bajo(), categoria = categoriaDe(sinProyecto);
+    const loPago = tiene(t, "me ha cobrado|me han cobrado|me cobran|me cobra|me han cargado");
+    const loCobro = !loPago && tiene(t, "cobro|cobrado|cobramos|ingreso|me pagan|me han pagado");
+    // «comisión» o «intereses» son gasto salvo que los cobres tú.
+    const meCobran = loPago || (!loCobro && tiene(t, "comision|comisiones|intereses|interes del"));
+    if (tiene(t, "prestamo") && !meCobran && tiene(t, "pago|pagado|pagar|devuelvo|devuelto|devolucion|amortizo|cuota")) tipo = "devol";
+    else if (tiene(t, "prestamo|me prestan") && !meCobran) tipo = "prestamo";
+    else if (meCobran) tipo = "gasto";
+    else if (tiene(t, "invierto|inversion|invertido|aporto|aportacion|meto|capital")) tipo = "aporte";
+    else if (tiene(t, "retiro|retirada|me devuelvo")) tipo = "retirada";
+    else if (mas || tiene(t, "cobro|cobrado|cobrados|cobramos|ingreso|ingresos|venta|ventas|vendido|me pagan|me han pagado|subvencion|reembolso|devolucion de")) tipo = "ingreso";
+    else if (c >= 30000 && !repite && (tiene(t, "servidor propio") || (categoria === "otros" && tiene(llano(sinProyecto), "portatil|ordenador|pc|mac|macbook|gpu|grafica|monitor|movil|iphone|ipad|impresora|camara|equipo")))) tipo = "equipo";
+    let concepto = sinProyecto.replace(/\s+/g, " ").trim().replace(/^(de|del|en|para|por)\s+/i, "").replace(/\s+(de|del|en|para|por)$/i, "");
+    if (!concepto || /^(invierto|aporto|meto)$/i.test(concepto)) concepto = TIPOS[tipo];
+    concepto = concepto.charAt(0).toUpperCase() + concepto.slice(1);
+    const regla = (ctx.reglas || {})[clave(concepto)] || {};
+    let cat = "";
+    if (tipo === "gasto") cat = (CATEGORIAS.some((x) => x[0] === regla.k) && regla.k) || categoria;
+    else if (tipo === "ingreso") cat = tiene(t, "subvencion|ayuda") ? "subvenciones" : tiene(t, "reembolso|interes|intereses|devolucion") ? "otros-ingresos" : (INGRESOS.some((x) => x[0] === regla.k) && regla.k) || "ventas";
+    // Lo que dice la frase manda; luego el proyecto que se está mirando; luego lo aprendido.
+    const p = proyecto || ctx.proyecto || regla.p || "General";
+    let y = paga;
+    if (!y) {
+      if (tipo !== "gasto" && tipo !== "equipo") y = "caja";
+      // Si la cuenta del proyecto tiene para pagarlo, sale de ahí; si no, lo has puesto tú.
+      else y = ctx.paga || (!repite && ((ctx.saldos || {})[p] || 0) >= c ? "caja" : "yo");
+    }
+    const out = { f: fecha, c, t: tipo, p, k: cat, d: concepto.slice(0, 80), y, r: repite };
+    if (dudoso) out.dudoso = true;
+    return out;
+  }
+
+  // Las veces que un apunte ha ocurrido hasta `hasta` (los que se repiten, una por mes o por año).
+  function ocurrencias(m, hasta) {
+    if (!m.r) return m.f <= hasta ? [m.f] : [];
+    const fin = m.h && m.h < hasta ? m.h : hasta;
+    const out = [];
+    for (let i = 0; i < 600; i++) {
+      const f = sumaMeses(m.f, i * (m.r === "y" ? 12 : 1));
+      if (f > fin) break;
+      out.push(f);
+    }
+    return out;
+  }
+  const cuentaDe = (m) => (m.t === "ingreso"
+    ? (INGRESOS.find((c) => c[0] === m.k) || INGRESOS[0])[2]
+    : (CATEGORIAS.find((c) => c[0] === m.k) || CATEGORIAS[CATEGORIAS.length - 1])[2]);
+
+  // Cada asiento: {f, m (el apunte), l: [[cuenta, debe, haber]]} en céntimos.
+  function asientos(movs, hasta) {
+    const out = [];
+    const par = (f, m, debe, haber, c) => out.push({ f, m, l: [[debe, c, 0], [haber, 0, c]] });
+    for (const m of movs) {
+      if (m.x) continue;
+      if (m.t === "asiento") { // importado de un libro diario
+        if (m.f <= hasta) out.push({ f: m.f, m, l: m.l });
+        continue;
+      }
+      const origen = m.y === "yo" ? "102" : "572";
+      for (const f of ocurrencias(m, hasta)) {
+        if (m.t === "gasto") par(f, m, cuentaDe(m), origen, m.c);
+        else if (m.t === "ingreso") par(f, m, "572", cuentaDe(m), m.c);
+        else if (m.t === "aporte") par(f, m, "572", "102", m.c);
+        else if (m.t === "retirada") par(f, m, "102", "572", m.c);
+        else if (m.t === "prestamo") par(f, m, "572", "170", m.c);
+        else if (m.t === "devol") par(f, m, "170", "572", m.c);
+        else if (m.t === "equipo") {
+          par(f, m, "217", origen, m.c);
+          const meses = ANIOS_EQUIPO * 12, cuota = Math.floor(m.c / meses);
+          // Desde el mes siguiente a la compra, el último día de cada mes; la última cuota redondea.
+          for (let i = 1; i <= meses; i++) {
+            const [a, mm] = sumaMeses(`${f.slice(0, 7)}-01`, i).split("-").map(Number);
+            const fa = iso(a, mm, diasDe(a, mm));
+            if (fa > hasta) break;
+            par(fa, m, "681", "281", i === meses ? m.c - cuota * (meses - 1) : cuota);
+          }
+        }
+      }
+    }
+    return out.sort((a, b) => (a.f < b.f ? -1 : a.f > b.f ? 1 : 0));
+  }
+
+  const esCapital = (c) => /^1[0-3]/.test(c);
+  // Todas las cifras de un proyecto (o de todos) entre dos fechas. El balance es acumulado hasta `hasta`.
+  function cifras(movs, { proyecto, desde, hasta }) {
+    const libro = asientos(movs.filter((m) => !proyecto || m.p === proyecto), hasta);
+    const saldos = new Map(), detalle = new Map();
+    const pyg = Object.fromEntries(LINEAS_PYG.map((l) => [l[0], { total: 0, apuntes: [] }]));
+    let ingresos = 0, gastos = 0, invertido = 0;
+    for (const a of libro) {
+      for (const [cta, debe, haber] of a.l) {
+        saldos.set(cta, (saldos.get(cta) || 0) + debe - haber);
+        const d = detalle.get(cta) || [];
+        d.push({ f: a.f, m: a.m, v: debe - haber });
+        detalle.set(cta, d);
+        if (esCapital(cta) && !cta.startsWith("129")) invertido += haber - debe;
+        if ((cta[0] === "6" || cta[0] === "7") && a.f >= (desde || "")) {
+          const linea = LINEAS_PYG.find((l) => l[2].includes(cta.slice(0, 2))) || LINEAS_PYG[cta[0] === "7" ? 1 : 4];
+          const v = cta[0] === "7" ? haber - debe : debe - haber;
+          pyg[linea[0]].total += v;
+          pyg[linea[0]].apuntes.push({ f: a.f, m: a.m, v, cta });
+          if (cta[0] === "7") ingresos += v; else gastos += v;
+        }
+      }
+    }
+    const lado = { activo: [], pasivo: [], patrimonio: [] };
+    let resultadoTotal = 0;
+    for (const [cta, s] of [...saldos].sort()) {
+      if (cta[0] === "6" || cta[0] === "7") { resultadoTotal -= s; continue; }
+      if (!s) continue;
+      const fila = (v) => ({ cta, nombre: CUENTAS[cta] || `Cuenta ${cta}`, v, apuntes: detalle.get(cta) });
+      if (cta.startsWith("57")) { if (s > 0) lado.activo.push(fila(s)); else lado.pasivo.push({ ...fila(-s), nombre: "Cuenta en negativo" }); }
+      else if (cta[0] === "2" || cta[0] === "3" || /^[45]9/.test(cta)) lado.activo.push(fila(s));
+      else if (cta[0] === "1") (esCapital(cta) ? lado.patrimonio : lado.pasivo).push(fila(-s));
+      else (s > 0 ? lado.activo : lado.pasivo).push(fila(Math.abs(s)));
+    }
+    if (resultadoTotal) lado.patrimonio.push({ cta: "129", nombre: resultadoTotal < 0 ? "Pérdidas acumuladas" : "Beneficios acumulados", v: resultadoTotal, apuntes: [] });
+    const suma = (l) => l.reduce((t, x) => t + x.v, 0);
+    let caja = 0;
+    for (const [cta, s] of saldos) if (cta.startsWith("57")) caja += s;
+    return {
+      libro, pyg, ingresos, gastos, resultado: ingresos - gastos, invertido, caja,
+      balance: { ...lado, totalActivo: suma(lado.activo), totalPasivo: suma(lado.pasivo), totalPatrimonio: suma(lado.patrimonio) },
+    };
+  }
+
+  // El libro diario en el formato que lee una gestoría (y `sb.finanzas.libro`).
+  function csvLibro(movs, hasta) {
+    const q = (t) => `"${String(t).replace(/"/g, '""').replace(/^([=+\-@\t\r])/, "'$1")}"`;
+    const n = (c) => (c / 100).toFixed(2);
+    const filas = ["fecha,asiento,cuenta,debe,haber,concepto"];
+    asientos(movs, hasta).forEach((a, i) => {
+      for (const [cta, debe, haber] of a.l) filas.push([a.f, i + 1, cta, n(debe), n(haber), q(`${a.m.p} · ${a.m.d}`)].join(","));
+    });
+    return `${filas.join("\n")}\n`;
+  }
+
+  function partirCsv(texto, sep) {
+    const filas = [];
+    let fila = [], campo = "", dentro = false;
+    for (let i = 0; i < texto.length; i++) {
+      const c = texto[i];
+      if (dentro) { if (c === '"') { if (texto[i + 1] === '"') { campo += '"'; i++; } else dentro = false; } else campo += c; }
+      else if (c === '"' && !campo) dentro = true;
+      else if (c === sep) { fila.push(campo); campo = ""; }
+      else if (c === "\n") { fila.push(campo); filas.push(fila); fila = []; campo = ""; }
+      else if (c !== "\r") campo += c;
+    }
+    if (campo || fila.length) { fila.push(campo); filas.push(fila); }
+    return filas.filter((f) => f.some((x) => x.trim()));
+  }
+
+  const MARCAS = { anthropic: "claude" }; // la factura no lleva el nombre del producto
+  const marcaDe = (d) => { const k = clave(d) || llano(d); return MARCAS[k] || k; };
+
+  // --- lo que se apunta solo ---------------------------------------------------------------------------------
+  const esAuto = (m) => String(m.i).startsWith("a:");
+  // ¿Habla `d` de esa marca? «Créditos de OpenAI» sí es OpenAI; «Google Ads» no es Google Gemini.
+  function esDe(fuente, nombre, d) {
+    const t = llano(d);
+    if (fuente === "claude") return tiene(t, "claude|anthropic");
+    const palabras = llano(nombre).match(/[a-z0-9]{3,}/g) || [];
+    return palabras.length > 0 && palabras.every((p) => tiene(t, p));
+  }
+
+  // Lo que se paga por la IA (`bandeja.gastos()`), un apunte por fuente y mes con id fijo. Es una estimación: mientras haya
+  // un pago de verdad de esa marca ese mes se esconde (`x: 2`), y vuelve si el pago se quita. Lo borrado a mano es `x: 1`.
+  function sumarIA(movs, gastos, hoy, u) {
+    const por = new Map(movs.map((m) => [m.i, m])), nuevos = [];
+    const ahora = hoy.slice(0, 7);
+    const crear = (fuente, g, mes, c) => {
+      const [a, mm] = mes.split("-").map(Number), fin = iso(a, mm, diasDe(a, mm));
+      const cat = categoriaDe(g.nombre);
+      const m = { i: `a:${fuente}:${mes}`, u, f: mes === ahora ? hoy : fin, c, ac: c, t: "gasto", p: "General", k: cat === "otros" ? "ia" : cat, d: g.nombre.slice(0, 80), y: "yo", n: String(g.nota || "").slice(0, 60) };
+      if (g.cada === "mes") m.s = 1;
+      por.set(m.i, m);
+      nuevos.push(m);
+    };
+    for (const g of Array.isArray(gastos) ? gastos : []) {
+      const c = g && Math.round(Number(g.eur) * 100);
+      if (!c || c < 0 || typeof g.id !== "string" || typeof g.nombre !== "string") continue;
+      const fuente = g.id.split(":")[0];
+      if (g.cada === "mes") {
+        // Una suscripción: los meses que falten desde el último apuntado. Lo ya pagado no cambia al cambiar de plan.
+        const suyos = [...por.values()].filter((m) => String(m.i).startsWith(`a:${fuente}:`)).sort((a, b) => (a.i < b.i ? -1 : 1));
+        const ultimo = suyos[suyos.length - 1];
+        if (ultimo && ultimo.x === 1) continue; // lo borraste: no lo quieres
+        // El importe que corregiste vale mientras sea el mismo plan.
+        const cuanto = ultimo && ultimo.d === g.nombre && ultimo.c !== ultimo.ac ? ultimo.c : c;
+        let mes = ultimo ? sumaMeses(`${ultimo.i.slice(-7)}-01`, 1).slice(0, 7) : ahora;
+        for (; mes <= ahora; mes = sumaMeses(`${mes}-01`, 1).slice(0, 7)) {
+          crear(fuente, g, mes, c);
+          if (cuanto !== c) por.get(`a:${fuente}:${mes}`).c = cuanto;
+        }
+      } else if (/^\d{4}-\d{2}$/.test(g.mes)) {
+        const antes = por.get(`a:${fuente}:${g.mes}`);
+        if (!antes) crear(fuente, g, g.mes, c);
+        // Crece con el uso; lo que cambiaste tú, no se toca.
+        else if (antes.x !== 1 && antes.c === antes.ac && antes.ac !== c) por.set(antes.i, { ...antes, c, ac: c, u });
+      }
+    }
+    const reales = [...por.values()].filter((m) => !m.x && !esAuto(m) && (m.t === "gasto" || m.t === "equipo"));
+    for (const m of [...por.values()]) {
+      if (!esAuto(m) || m.x === 1) continue;
+      const [, fuente, mes] = m.i.split(":");
+      // De una suscripción, solo un pago parecido: 5 € de Claude no son el plan.
+      const pagado = reales.some((r) => esDe(fuente, m.d, r.d) && (!m.s || (r.c >= m.c * 0.5 && r.c <= m.c * 1.5)) && ocurrencias(r, hoy).some((f) => f.startsWith(mes)));
+      if (pagado && !m.x) por.set(m.i, { ...m, x: 2, u });
+      else if (!pagado && m.x) { const { x, ...v } = m; por.set(m.i, { ...v, u }); }
+    }
+    return { movs: [...por.values()], nuevos: nuevos.filter((m) => !por.get(m.i).x) };
+  }
+
+  // Borra dejando la marca. Si un apunte había sustituido a otro que se repite (`q`), aquel sigue como estaba.
+  function quitar(movs, ids, u) {
+    const vuelven = new Map(movs.filter((m) => ids.includes(m.i) && !m.x && m.q).map((m) => [m.q, m.qh]));
+    return movs.map((m) => {
+      if (ids.includes(m.i)) return { i: m.i, u, x: 1, ...(m.v ? { v: m.v, o: m.o } : {}) };
+      if (vuelven.has(m.i) && m.h === vuelven.get(m.i)) { const { h, ...v } = m; return { ...v, u }; }
+      return m;
+    });
+  }
+
+  // Lo que has contado en un chat (`bandeja.entregas()` con `via: "chat"`). `v` es la versión de la entrega y `o`, lo que
+  // decía: si Claude la corrige, solo cambia lo que cambió. Lo que hayas retocado se queda; lo que borraste, también, salvo que Claude lo traiga distinto.
+  function sumarChat(movs, entregas, reglas, u) {
+    let todos = movs.slice();
+    const nuevos = [], yaEstaban = [];
+    const poner = (m) => { const k = todos.findIndex((y) => y.i === m.i); if (k < 0) todos.push(m); else todos[k] = m; };
+    const deChat = (Array.isArray(entregas) ? entregas : []).filter((e) => e && e.via === "chat" && e.id && e.datos && Array.isArray(e.datos.apuntes));
+    for (const e of deChat.reverse()) {
+      const v = Date.parse(e.cuando), t0 = new Date(v);
+      const dia = iso(t0.getFullYear(), t0.getMonth() + 1, t0.getDate());
+      const base = `c:${e.id}:`;
+      const libres = todos.filter((m) => String(m.i).startsWith(base));
+      if (libres.some((m) => m.v === v)) continue;
+      let n = 1 + Math.max(-1, ...libres.map((m) => Number(m.i.slice(base.length))));
+      const leer = (o) => {
+        const [concepto, importe, fecha, clase, cada] = JSON.parse(o);
+        const c = Math.abs(Math.round(Number(importe) * 100));
+        if (!c || c >= 1e12) return null;
+        const d = String(concepto || "").replace(/\s+/g, " ").trim().slice(0, 80) || "Gasto";
+        const leido = entender(`${(c / 100).toFixed(2)} € ${d}`, { hoy: dia, proyectos: [], reglas, proyecto: "General", paga: "yo" }) || {};
+        const dicho = { ingreso: "ingreso", inversion: "aporte" }[llano(clase)] || "gasto";
+        const t = dicho === "gasto" && leido.t === "equipo" ? "equipo" : dicho;
+        const f = leerFecha(String(fecha || ""), dia);
+        return { f: f && f <= dia ? f : dia, c, t, p: "General", d: d.charAt(0).toUpperCase() + d.slice(1), y: t === "gasto" || t === "equipo" ? "yo" : "caja", r: { mes: "m", ano: "y" }[llano(cada)] || "",
+          k: t === "gasto" ? (leido.t === "gasto" && leido.k) || categoriaDe(d) : t === "ingreso" ? (leido.t === "ingreso" && leido.k) || "ventas" : "" };
+      };
+      const dichos = e.datos.apuntes.filter((x) => x && typeof x === "object").map((x) => JSON.stringify([x.concepto, x.importe, x.fecha, x.tipo, x.cada])).filter(leer);
+      // Con cuál de antes casa cada uno: el idéntico, luego el del mismo concepto, luego por orden.
+      const pareja = new Map();
+      const casar = (igual) => dichos.forEach((o, k) => {
+        if (pareja.has(k)) return;
+        const h = libres.findIndex((m) => m.o && igual(m.o, o));
+        if (h >= 0) pareja.set(k, libres.splice(h, 1)[0]);
+      });
+      casar((a, b) => a === b);
+      casar((a, b) => llano(JSON.parse(a)[0]) === llano(JSON.parse(b)[0]));
+      if (dichos.length - pareja.size === libres.filter((m) => m.o).length) casar(() => true);
+      dichos.forEach((o, k) => {
+        const antes = pareja.get(k), m = leer(o);
+        if (antes && antes.o === o) { poner({ ...antes, v }); return; }
+        if (antes && !antes.x) {
+          // Se deshace lo de antes y se vuelve a mirar entero, con lo que retocaste (la fecha de un cambio de precio la puso esto).
+          const era = leer(antes.o);
+          for (const c of ["f", "c", "t", "p", "d", "y", "r", "k"]) if (era[c] === m[c] && !(antes.q && c === "f")) m[c] = antes[c] || "";
+          // Ya lo cerraste tú (una baja o un importe nuevo): se corrige en el sitio, sin compararlo con lo que pusiste después.
+          if (antes.h) {
+            const queda = { ...antes, ...m, v, o, u };
+            if (!m.r) { delete queda.r; delete queda.h; } else if (queda.f > queda.h) queda.f = antes.f;
+            poner(queda);
+            return;
+          }
+          todos = quitar(todos, [antes.i], u);
+        }
+        if (!m.r) delete m.r;
+        Object.assign(m, { i: antes ? antes.i : base + n++, u, v, o });
+        const hecho = repetido(m, todos, dia, base);
+        if (hecho.ya) { poner({ i: m.i, u, v, o, x: 1, de: hecho.ya }); yaEstaban.push(m); return; }
+        if (hecho.cambia) {
+          // Nuevo precio de algo que se repite: desde el último cobro si ya fue este mes; lo anterior no cambia.
+          const viejo = hecho.cambia, cobro = ocurrencias(viejo, dia).filter((f) => f.slice(0, 7) === m.f.slice(0, 7)).pop();
+          if (cobro) m.f = cobro;
+          m.q = viejo.i; m.qh = sumaDias(m.f, -1);
+          if (!antes || !antes.q) { m.p = viejo.p; m.k = viejo.k; m.y = viejo.y; }
+          poner({ ...viejo, h: m.qh, u });
+        }
+        poner(m);
+        nuevos.push(m);
+      });
+      // Lo que la corrección ya no trae se quita. Vacía, también deja marca: así no se vuelve a mirar.
+      todos = quitar(todos, libres.map((m) => m.i), u).map((m) => (libres.some((x) => x.i === m.i) ? { i: m.i, u: m.u, v, x: 1 } : m)); // sin `o`: si se vuelve a decir, es nuevo
+      if (!dichos.length && !libres.length) poner({ i: base + n, u, v, x: 1 });
+    }
+    return { movs: todos, nuevos, yaEstaban };
+  }
+  // Lo dicho frente a lo que ya se repite solo: {ya: cobro que lo cuenta} o {cambia: el que ahora vale otra cosa}.
+  // Solo con el mismo concepto entero: «Seguro coche» y «Seguro de casa» son dos. Ante la duda, se apuntan los dos.
+  const esencia = (d) => (llano(d).match(/[a-z0-9]+/g) || []).filter((p) => !VACIAS.includes(p) && !/^(de|la|el|lo|en|a|al|un|una|mi|y|e)$/.test(p)).sort().join(" ") || llano(d);
+  function repetido(m, movs, hoy, base) { // dos de la misma entrega (`base`) son siempre dos
+    const usados = new Set(movs.filter((x) => x.i !== m.i).map((x) => x.de).filter(Boolean));
+    const vivos = movs.filter((x) => x.r && !x.x && !x.h && x.t === m.t && !String(x.i).startsWith(base) && esencia(x.d) === esencia(m.d));
+    const cerca = (x) => Math.abs(x.c - m.c) <= x.c * 0.3;
+    if (m.r) {
+      const x = vivos.find((y) => y.r === m.r);
+      return !x ? {} : x.c === m.c ? { ya: `${x.i}@fijo` } : { cambia: x };
+    }
+    for (const x of vivos.filter(cerca)) {
+      for (const f of ocurrencias(x, hoy)) {
+        const cobro = `${x.i}@${f}`;
+        if (Math.abs(Date.parse(f) - Date.parse(m.f)) <= 5 * 864e5 && !usados.has(cobro)) return { ya: cobro };
+      }
+    }
+    return {};
+  }
+
+  // Cuáles ya están apuntados: mismo importe, misma marca y fechas a 5 días como mucho. Cada apunte vale una vez.
+  function yaEstan(nuevos, movs, hoy) {
+    const hechos = [];
+    // Una estimación no cuenta como apuntada: cede sola ante el recibo (`sumarIA`).
+    for (const m of movs) if (!m.x && !esAuto(m) && m.t !== "asiento") for (const f of ocurrencias(m, hoy)) hechos.push({ m, f, usado: false });
+    const marca = (d) => marcaDe(d);
+    const dia = (f) => Date.parse(f) / 864e5;
+    const entra = (t) => t === "ingreso" || t === "aporte" || t === "prestamo"; // una devolución no es el cargo
+    // Lo que se repite puede variar unos euros de un mes a otro (la nube, un cambio de divisa).
+    const parecido = (m, c) => m.c === c || (!!m.r && Math.abs(m.c - c) <= m.c * 0.3);
+    return nuevos.map((a) => {
+      if (a.t === "asiento") return movs.some((m) => !m.x && m.t === "asiento" && m.f === a.f && m.c === a.c && m.d === a.d);
+      if (a.r && movs.some((m) => !m.x && m.r && (!m.h || m.h >= a.f) && entra(m.t) === entra(a.t) && parecido(m, a.c) && marca(m.d) === marca(a.d))) return true;
+      const cerca = hechos.filter((x) => !x.usado && entra(x.m.t) === entra(a.t) && Math.abs(dia(x.f) - dia(a.f)) <= 5 && marca(x.m.d) === marca(a.d));
+      const h = cerca.find((x) => x.m.c === a.c) || cerca.find((x) => parecido(x.m, a.c));
+      if (h) h.usado = true;
+      return !!h;
+    });
+  }
+
+  // Extracto del banco, gastos.csv, libro diario o líneas sueltas → {apuntes, saltadas, banco, aviso}.
+  function importar(texto, ctx) {
+    const lineas = texto.replace(/^\ufeff/, "").trim().split("\n");
+    const separar = (linea) => [";", "\t", ","].map((s) => [s, linea.split(s).length]).sort((a, b) => b[1] - a[1])[0][0];
+    // La cabecera puede venir después de unas líneas con la cuenta o el titular.
+    const esFecha = (n) => /^(fecha|completed date|date|started date|f\. ?valor|f\. ?operacion)/.test(n);
+    const esImporte = (n) => /^(total_eur|importe|amount|cantidad|total|cargo|abono|debe|haber)/.test(n);
+    let inicio = -1, sep = separar(lineas[0] || ""), nombres = [];
+    for (let i = 0; i < Math.min(20, lineas.length) && inicio < 0; i++) {
+      const s = separar(lineas[i]);
+      const n = (partirCsv(lineas[i], s)[0] || []).map((x) => llano(x).trim());
+      if (!n.some(esFecha) || !n.some(esImporte)) continue;
+      // Con columna «proyecto» no es un banco: son líneas de factura con su cabecera (la de Claude).
+      if (n.includes("proyecto")) { lineas.splice(i, 1); break; }
+      inicio = i; sep = s; nombres = n;
+    }
+    const col = (...posibles) => { for (const p of posibles) { const i = nombres.findIndex((n) => n === p || n.startsWith(p)); if (i >= 0) return i; } return -1; };
+    const iF = col("fecha", "completed date", "date", "started date", "f. valor", "f.valor", "f. operacion");
+    const apuntes = [];
+    let saltadas = 0;
+    if (inicio >= 0) {
+      const filas = partirCsv(lineas.slice(inicio).join("\n"), sep).slice(1);
+      const libro = ["asiento", "cuenta", "debe", "haber"].map((n) => nombres.indexOf(n));
+      if (libro.every((i) => i >= 0)) {
+        const iC = col("concepto"), iT = col("tipo"), por = new Map();
+        for (const f of filas) {
+          const [nA, nC, nD, nH] = libro.map((i) => (f[i] || "").trim());
+          const fecha = leerFecha((f[iF] || "").trim(), ctx.hoy), debe = centimos(nD || "0"), haber = centimos(nH || "0");
+          if (!fecha || !/^\d{3,}$/.test(nC) || debe === null || haber === null) { saltadas++; continue; }
+          if (["cierre", "apertura"].includes(llano(f[iT] || "").trim())) { saltadas++; continue; }
+          const a = por.get(nA) || { f: fecha, t: "asiento", p: ctx.proyecto || "General", d: (f[iC] || "Asiento").slice(0, 80), l: [] };
+          a.l.push([nC, debe, haber]);
+          por.set(nA, a);
+        }
+        for (const a of por.values()) {
+          a.c = a.l.reduce((t, x) => t + x[1], 0);
+          if (a.c === a.l.reduce((t, x) => t + x[2], 0)) apuntes.push(a); else saltadas++;
+        }
+        return { apuntes, saltadas };
+      }
+      const iI = col("total_eur", "importe", "amount", "cantidad", "total");
+      const iCargo = col("cargo", "debe"), iAbono = col("abono", "haber");
+      const iC = col("concepto", "description", "descripcion", "movimiento"), iP = col("proveedor", "beneficiario", "payee");
+      const iM = col("currency", "divisa", "moneda"), iE = col("state", "estado"), iPg = col("pagado_por"), iFee = col("fee", "comision");
+      const esGastos = col("total_eur") >= 0;
+      for (const f of filas) {
+        const fecha = leerFecha((f[iF] || "").trim().split(" ")[0], ctx.hoy);
+        let c = iI >= 0 ? centimos(f[iI]) : null;
+        if (iI < 0) {
+          const cargo = iCargo >= 0 ? Math.abs(centimos(f[iCargo]) || 0) : 0, abono = iAbono >= 0 ? Math.abs(centimos(f[iAbono]) || 0) : 0;
+          c = abono - cargo;
+        }
+        if (c !== null && iFee >= 0 && !esGastos) c -= Math.abs(centimos(f[iFee]) || 0);
+        const moneda = iM >= 0 ? (f[iM] || "").trim().toUpperCase() : "EUR";
+        const estado = iE >= 0 ? llano(f[iE]) : "";
+        if (!fecha || !c || (!esGastos && moneda && moneda !== "EUR" && moneda !== "€") || /revert|declin|fail|pending|pendiente|rechaz|cancel|anulad|devuelt/.test(estado)) { saltadas++; continue; }
+        const concepto = [iP >= 0 ? f[iP] : "", iC >= 0 ? f[iC] : ""].filter((x) => x && x.trim()).join(" · ").trim().slice(0, 80) || "Movimiento";
+        const regla = (ctx.reglas || {})[clave(concepto)] || {};
+        // En un banco el signo manda; en una lista de gastos todo es gasto.
+        const tipo = !esGastos && c > 0 ? "ingreso" : "gasto";
+        apuntes.push({
+          f: fecha, c: Math.abs(c), t: tipo, d: concepto, r: "",
+          k: tipo === "ingreso" ? "ventas" : (CATEGORIAS.some((x) => x[0] === regla.k) && regla.k) || categoriaDe(concepto),
+          p: proyectoDe(concepto, ctx.proyectos || []) || ctx.proyecto || regla.p || "General",
+          y: tipo === "ingreso" ? "caja" : iPg >= 0 ? (/sociedad|empresa/.test(llano(f[iPg])) ? "caja" : "yo") : "yo",
+        });
+      }
+      return { apuntes, saltadas, banco: !esGastos };
+    }
+    const saldos = { ...(ctx.saldos || {}) }; // lo que una línea gasta de la caja no lo tiene la siguiente
+    for (const linea of lineas.map((x) => x.trim()).filter((x) => x && !x.startsWith("```"))) {
+      // «AAAA-MM-DD; concepto; importe; proyecto» (lo que contesta Claude) o una frase suelta.
+      const t = linea.replace(/^[-*|]\s*/, "").replace(/\s*\|\s*$/, "").split(/\s*[;|]\s*/);
+      const fecha = t.length >= 3 ? leerFecha(t[0], ctx.hoy) : null;
+      let e = null;
+      if (fecha) {
+        const c = centimos(t[2]);
+        // Una cuarta columna con un número es un saldo, no un proyecto: sin cabecera no se adivina.
+        if (!c || (t[3] && centimos(t[3]) !== null)) { saltadas++; continue; }
+        e = entender(`1€ ${t[1]}`, { ...ctx, hoy: fecha, paga: "yo", proyecto: t[3] || ctx.proyecto });
+        // Una factura con fecha es un pago, nunca un gasto que se repite: así nada se cuenta dos veces.
+        if (e && !e.error) { Object.assign(e, { f: fecha, c: Math.abs(c), r: "" }); delete e.dudoso; }
+      } else if (t.length < 3) e = entender(linea, { ...ctx, saldos });
+      if (!e || e.error) { saltadas++; continue; }
+      if (e.y === "caja" && (e.t === "gasto" || e.t === "equipo")) saldos[e.p] = (saldos[e.p] || 0) - e.c;
+      apuntes.push(e);
+    }
+    const aviso = !apuntes.length && saltadas && /[;\t]/.test(texto) ? "No reconozco las columnas. Pega también la línea de cabecera (fecha, concepto, importe)." : "";
+    return { apuntes, saltadas, aviso };
+  }
+
+  // Dos aparatos a la vez: gana, apunte a apunte, el cambio más reciente. Los borrados se recuerdan.
+  function juntar(a, b) {
+    const por = new Map();
+    for (const m of [...(a.movs || []), ...(b.movs || [])]) {
+      const v = por.get(m.i);
+      if (!v || (m.u || 0) >= (v.u || 0)) por.set(m.i, m);
+    }
+    return { v: 1, movs: [...por.values()], proyectos: [...new Set([...(a.proyectos || []), ...(b.proyectos || [])])], reglas: { ...(a.reglas || {}), ...(b.reglas || {}) }, visto: [a.visto || "", b.visto || ""].sort()[1] };
+  }
+
+  // Las líneas de varias entregas: lo repetido entre ellas cuenta una vez; dos pagos iguales en una misma, dos.
+  function unirLineas(entregas) {
+    const veces = new Map();
+    for (const lineas of entregas) {
+      const aqui = new Map();
+      for (const l of lineas) if (typeof l === "string") aqui.set(l, (aqui.get(l) || 0) + 1);
+      for (const [l, n] of aqui) veces.set(l, Math.max(n, veces.get(l) || 0));
+    }
+    return [...veces].flatMap(([l, n]) => Array(n).fill(l));
+  }
+
+  G.Finanzas = { CUENTAS, CATEGORIAS, INGRESOS, TIPOS, LINEAS_PYG, llano, clave, centimos, leerFecha, sumaDias, sumaMeses, entender, ocurrencias, asientos, cifras, csvLibro, importar, yaEstan, sumarIA, sumarChat, quitar, juntar, unirLineas };
+})(globalThis);
+</script>
+<script>
+"use strict";
+(function () {
+  const F = Finanzas;
+  const $ = (id) => document.getElementById(id);
+  const hoyEs = () => { const a = new Date(); return `${a.getFullYear()}-${String(a.getMonth() + 1).padStart(2, "0")}-${String(a.getDate()).padStart(2, "0")}`; };
+  let HOY = hoyEs(); // se recalcula al apuntar y al volver: la vista puede quedar abierta de un día para otro
+  const DATOS_MAX = 256 * 1024;
+  const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  const S = { datos: { v: 1, movs: [], proyectos: [], reglas: {} }, leido: false, tareas: [], proyecto: "", tab: "resumen", periodo: "todo", abierta: "", buscar: "", entrega: "", gastos: [], editando: 0, borrador: null, pegado: null };
+
+  function el(tag, props, ...hijos) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "class") n.className = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else if (k === "value") n.value = v; else if (k === "checked") n.checked = true; else n.setAttribute(k, v);
+    }
+    n.append(...hijos.flat(3).filter((x) => x !== null && x !== undefined && x !== false));
+    return n;
+  }
+  const poner = (nodo, ...hijos) => nodo.replaceChildren(...hijos.flat(3).filter((x) => x !== null && x !== undefined && x !== false));
+  const eur = (c) => `${(c / 100).toLocaleString("es-ES", { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2, useGrouping: "always" })} €`;
+  const fecha = (f) => `${Number(f.slice(8))} ${MESES[Number(f.slice(5, 7)) - 1]} ${f.slice(0, 4)}`;
+  const vivos = () => S.datos.movs.filter((m) => !m.x);
+
+  // --- guardar -------------------------------------------------------------------------------------------
+  let cola = Promise.resolve();
+  function guardar() {
+    if (!S.leido) return;
+    // Un pago de verdad esconde la estimación de esa marca y ese mes; al quitarlo, vuelve.
+    S.datos.movs = F.sumarIA(S.datos.movs, S.gastos, HOY, Date.now()).movs;
+    cola = cola.then(async () => {
+      // Antes de escribir se relee: lo apuntado desde otro aparato no se pisa.
+      const fuera = await bandeja.leer();
+      if (fuera && Array.isArray(fuera.movs)) S.datos = F.juntar(fuera, S.datos);
+      await bandeja.guardar(S.datos);
+      const lleno = new TextEncoder().encode(JSON.stringify(S.datos)).length / DATOS_MAX;
+      $("error").hidden = lleno < 0.75;
+      if (lleno >= 0.75) fallo(`Guardado, pero el espacio está al ${Math.min(99, Math.round(lleno * 115))} %. Copia el libro diario en Movimientos.`);
+    }).catch((e) => fallo(/256/.test(e.message) ? "Sin guardar: no caben más apuntes (256 KB). Borra los que sobren; copia antes el libro diario." : "No se pudo guardar. Comprueba la conexión y vuelve a apuntar algo."));
+  }
+  const fallo = (t) => { $("error").textContent = t; $("error").hidden = false; };
+
+  let quitarAviso;
+  function avisar(texto, deshacer, rotulo) {
+    const a = $("aviso");
+    clearTimeout(quitarAviso);
+    poner(a, el("span", {}, texto), deshacer ? el("button", { type: "button", class: "lnk", onclick: () => { deshacer(); a.hidden = true; } }, rotulo || "Deshacer") : null);
+    a.hidden = false;
+    quitarAviso = setTimeout(() => { a.hidden = true; }, 12000);
+  }
+
+  // --- proyectos ----------------------------------------------------------------------------------------
+  function proyectos() {
+    return [...new Set([...S.datos.proyectos, ...vivos().map((m) => m.p), ...S.tareas])].filter((p) => p && p !== "General").sort().concat("General");
+  }
+  const conMovimientos = () => new Set(vivos().map((m) => m.p));
+  function saldos() {
+    const out = {};
+    for (const p of proyectos()) out[p] = F.cifras(S.datos.movs, { proyecto: p, hasta: HOY }).caja;
+    return out;
+  }
+  const ctx = () => ({ hoy: HOY, proyectos: proyectos(), reglas: S.datos.reglas, proyecto: S.proyecto, saldos: saldos() });
+
+  // --- apuntar ------------------------------------------------------------------------------------------
+  const opciones = (pares, valor, etiqueta, alCambiar) => el("select", { "aria-label": etiqueta, value: valor, onchange: (e) => alCambiar(e.target.value) },
+    pares.map(([v, t]) => el("option", { value: v, selected: v === valor ? "selected" : null }, t)));
+  const paresProyecto = () => proyectos().map((p) => [p, p]).concat([["+", "Proyecto nuevo…"]]);
+  const paresCategoria = (t) => (t === "ingreso" ? F.INGRESOS : F.CATEGORIAS).map((c) => [c[0], c[1]]);
+
+  const nuevos = new WeakSet(); // apuntes a los que se les está escribiendo un proyecto nuevo
+  const tocar = (a, k) => { a.tocado = { ...(a.tocado || {}), [k]: true }; };
+  // Los mandos para corregir un apunte; `a` se cambia en el sitio y `repintar` enseña el resultado.
+  function mandos(a, repintar, conImporte) {
+    const cambiar = (k) => (v) => {
+      if (k === "p" && v === "+") { nuevos.add(a); repintar(); return; }
+      a[k] = v;
+      tocar(a, k);
+      if (k === "t") {
+        a.k = v === "gasto" ? "otros" : v === "ingreso" ? "ventas" : "";
+        a.y = v === "gasto" || v === "equipo" ? "yo" : "caja";
+      }
+      repintar();
+    };
+    if (nuevos.has(a)) {
+      return [el("input", { type: "text", maxlength: "30", placeholder: "Nombre y Enter", "aria-label": "Nombre del proyecto nuevo", onkeydown: (e) => {
+        if (e.key === "Escape") { nuevos.delete(a); repintar(); }
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        const n = e.target.value.trim();
+        nuevos.delete(a);
+        if (n && n !== "+") { S.datos.proyectos.push(n); cambiar("p")(n); } else repintar();
+      } })];
+    }
+    return [
+      conImporte ? el("input", { class: "imp", type: "text", inputmode: "decimal", value: (a.c / 100).toFixed(2).replace(".", ","), "aria-label": "Importe en euros", onchange: (e) => { const c = F.centimos(e.target.value); if (c) { delete a.dudoso; a.c = Math.abs(c); tocar(a, "c"); repintar(); } } }) : null,
+      opciones(Object.entries(F.TIPOS), a.t, "Tipo", cambiar("t")),
+      opciones(paresProyecto(), a.p, "Proyecto", cambiar("p")),
+      a.t === "gasto" || a.t === "ingreso" ? opciones(paresCategoria(a.t), a.k, "Categoría", cambiar("k")) : null,
+      a.t === "gasto" || a.t === "equipo" ? opciones([["yo", "Pagado de mi bolsillo"], ["caja", "Pagado desde la cuenta"]], a.y, "Quién paga", cambiar("y")) : null,
+      opciones([["", "Una vez"], ["m", "Cada mes"], ["y", "Cada año"]], a.r || "", "Se repite", cambiar("r")),
+      el("input", { type: "date", value: a.f, max: HOY, "aria-label": "Fecha", onchange: (e) => { if (e.target.value) cambiar("f")(e.target.value); } }),
+    ];
+  }
+  function pintarLeido() {
+    const b = S.borrador;
+    $("pista").hidden = !!b;
+    if (!b) return poner($("leido"));
+    if (b.error) return poner($("leido"), el("span", { class: "mal", role: "alert" }, b.error));
+    poner($("leido"), mandos(b, pintarLeido, true), el("span", { class: "gris" }, `«${b.d}»`), b.dudoso ? el("span", { class: "mal", role: "status" }, "Hay varios números: revisa el importe.") : null);
+  }
+  // Lo que se corrige a mano se aprende para la próxima: solo lo cambiado, y «General» no enseña nada.
+  function aprender(a) {
+    const t = a.tocado || {}, k = F.clave(a.d);
+    if (!k || (!t.p && !t.k)) return;
+    const regla = { ...(S.datos.reglas[k] || {}) };
+    if (t.p) { if (a.p === "General") delete regla.p; else regla.p = a.p; }
+    if (t.k) regla.k = a.k;
+    S.datos.reglas[k] = regla;
+  }
+  function alEscribir() {
+    HOY = hoyEs();
+    const previo = S.borrador;
+    const e = F.entender($("linea").value, ctx());
+    // Lo corregido a mano se respeta mientras se sigue escribiendo.
+    if (e && !e.error && previo && previo.tocado) {
+      for (const k of Object.keys(previo.tocado)) e[k] = previo[k];
+      if (previo.tocado.t) { e.k = previo.k; e.y = previo.y; }
+      if (previo.tocado.c) delete e.dudoso;
+      e.tocado = previo.tocado;
+    }
+    S.borrador = e;
+    pintarLeido();
+  }
+  let ultimoId = 0;
+  // Único aunque se importen cientos de golpe o apunten dos aparatos a la vez.
+  const nuevoId = () => (ultimoId = Math.max(ultimoId + 1, Date.now() * 1000 + Math.floor(Math.random() * 1000)));
+  function meter(apuntes) {
+    const ids = apuntes.map((a) => {
+      const { tocado, error, dudoso, ...m } = a;
+      if (!m.r) delete m.r;
+      const id = nuevoId();
+      S.datos.movs.push({ ...m, i: id, u: Date.now() });
+      aprender(a);
+      return id;
+    });
+    guardar();
+    return ids;
+  }
+  // Borrado queda solo la marca (ocupa poco); el original se guarda en memoria para «Deshacer».
+  const papelera = new Map();
+  function borrar(ids) {
+    for (const m of S.datos.movs) if (ids.includes(m.i) && !m.x) papelera.set(m.i, m);
+    S.datos.movs = F.quitar(S.datos.movs, ids, Date.now());
+    guardar();
+    pintar();
+  }
+  const revivir = (ids) => {
+    const vuelven = ids.map((i) => papelera.get(i)).filter(Boolean), u = Date.now();
+    S.datos.movs = S.datos.movs.map((m) => {
+      const v = vuelven.find((x) => x.i === m.i), otro = vuelven.find((x) => x.q === m.i);
+      return v ? { ...v, u } : otro ? { ...m, h: otro.qh, u } : m;
+    });
+    guardar();
+    pintar();
+  };
+  function apuntar() {
+    HOY = hoyEs();
+    const b = S.borrador;
+    if (!b || b.error) { if (!b) fallo("Falta el importe: escribe, por ejemplo, «29 servidor»."); return; }
+    $("error").hidden = true;
+    const ids = meter([b]);
+    avisar(`Apuntado: ${eur(b.c)} · ${b.d}`, () => borrar(ids));
+    S.borrador = null; $("linea").value = "";
+    pintarLeido(); pintar();
+    $("linea").focus();
+  }
+
+  // --- pegar extracto o facturas --------------------------------------------------------------------------
+  function proponer(texto) {
+    bandeja.proponer(texto.slice(0, 4000)).then(() => avisar("Mensaje listo: pulsa «Ver mensaje» arriba, léelo y envíalo."))
+      .catch(() => fallo("No se pudo preparar el mensaje."));
+  }
+  function pedirFacturas() {
+    const ultima = vivos().map((m) => m.f).sort().pop() || `${HOY.slice(0, 4)}-01-01`;
+    proponer(`Busca en mi correo las facturas y recibos de mis proyectos desde el ${ultima}. Saca una línea por pago, con este formato exacto:\n\nAAAA-MM-DD; concepto; importe en euros; proyecto\n\nProyectos: ${proyectos().join(", ")}. Una línea por cada factura, con su fecha.\n\nPara que me llegue solo a Cuentas Claras, escribe en /tmp un JSON {"lineas": ["AAAA-MM-DD; concepto; importe; proyecto", …]} y ejecuta: bandeja plugin entregar finanzas <fichero> No inventes importes: si no lo sabes, no pongas la línea. No respondas a ningún correo ni pagues nada.`);
+  }
+  function leerPegado(texto) {
+    HOY = hoyEs();
+    const r = F.importar(texto, ctx());
+    const ya = F.yaEstan(r.apuntes, S.datos.movs, HOY);
+    S.pegado = { saltadas: r.saltadas, aviso: r.aviso, banco: r.banco, filas: r.apuntes.map((a, i) => ({ a, dup: ya[i], si: !ya[i] })) };
+    // Un extracto con cobros suele ser la cuenta del proyecto; con solo cargos, la tuya.
+    if (r.banco) deQuien(r.apuntes.some((a) => a.t === "ingreso") ? "caja" : "yo");
+    pintarPegar();
+  }
+  function deQuien(y) {
+    S.pegado.cuenta = y;
+    for (const f of S.pegado.filas) if (f.a.t === "gasto" || f.a.t === "equipo") f.a.y = y;
+  }
+  function pintarPegar() {
+    const p = S.pegado, caja = $("pegar");
+    if (!p) {
+      const area = el("textarea", { "aria-label": "Pega aquí el extracto o las líneas", placeholder: "Pega el CSV del banco, las líneas que te dé Claude o una frase por línea." });
+      const soltar = (ficheros) => { const f = ficheros && ficheros[0]; if (f) f.text().then(leerPegado); };
+      area.addEventListener("dragover", (e) => e.preventDefault());
+      area.addEventListener("drop", (e) => { if (e.dataTransfer.files.length) { e.preventDefault(); soltar(e.dataTransfer.files); } });
+      poner(caja, area, el("div", { class: "acc" },
+        el("button", { type: "button", class: "pri", onclick: () => leerPegado(area.value) }, "Revisar"),
+        el("input", { type: "file", accept: ".csv,.txt,text/csv,text/plain", "aria-label": "O elige el fichero del banco", onchange: (e) => soltar(e.target.files) }),
+        el("button", { type: "button", onclick: pedirFacturas }, "Que Claude busque mis facturas")));
+      return;
+    }
+    const n = p.filas.filter((f) => f.si).length;
+    poner(caja,
+      p.aviso ? el("p", { class: "mal", role: "alert" }, p.aviso) : null,
+      p.banco ? el("div", { class: "acc" }, opciones([["caja", "Es la cuenta del proyecto"], ["yo", "Es mi cuenta: los gastos los pago yo"]], p.cuenta, "De qué cuenta es el extracto", (v) => { deQuien(v); pintarPegar(); })) : null,
+      el("p", { class: "gris" }, `${p.filas.length} movimientos leídos${p.saltadas ? ` · ${p.saltadas} líneas sin entender o en otra moneda` : ""}. Revisa proyecto y tipo; lo que ya estaba viene desmarcado.`),
+      p.filas.slice(0, 300).map((f) => el("div", { class: "prev" },
+        el("input", { type: "checkbox", checked: f.si, "aria-label": `Apuntar ${f.a.d}`, onchange: (e) => { f.si = e.target.checked; pintarPegar(); } }),
+        el("span", {}, `${fecha(f.a.f)} · ${f.a.d}`, f.dup ? el("span", { class: "mal" }, " · ya estaba") : null, f.a.dudoso ? el("span", { class: "mal" }, " · revisa el importe") : null),
+        el("span", { class: "n" }, eur(f.a.c)),
+        f.a.t === "asiento" ? null : el("div", { class: "sel" }, mandos(f.a, pintarPegar, !!f.a.dudoso)))),
+      p.filas.length > 300 ? el("p", { class: "gris" }, `Se enseñan 300; los ${p.filas.length - 300} restantes se apuntan igual si no estaban.`) : null,
+      el("div", { class: "acc" },
+        el("button", { type: "button", class: "pri", disabled: !n, onclick: () => {
+          const ids = meter(p.filas.filter((f) => f.si).map((f) => f.a));
+          S.pegado = null; caja.hidden = true;
+          visto();
+          avisar(`${ids.length} apuntados`, () => borrar(ids));
+          pintar();
+        } }, `Apuntar ${n}`),
+        el("button", { type: "button", onclick: () => { S.pegado = null; visto(); pintarPegar(); } }, S.entrega ? "Descartar" : "Cancelar")));
+  }
+
+  // --- lo que entrega Claude -----------------------------------------------------------------------------
+  // Lo que has contado en un chat y lo que pagas por la IA se apunta sin preguntar, en «General», y se puede deshacer.
+  function recogerSolo() {
+    if (!S.leido) return Promise.resolve();
+    const nada = () => [];
+    return Promise.all([bandeja.gastos ? bandeja.gastos().catch(nada) : [], bandeja.entregas ? bandeja.entregas().catch(nada) : []])
+      // Se relee justo antes de sumar: lo retocado en otro aparato mientras tanto no se pisa.
+      .then(([gastos, entregas]) => bandeja.leer().then((fuera) => {
+        if (fuera && Array.isArray(fuera.movs)) S.datos = F.juntar(S.datos, fuera);
+        HOY = hoyEs();
+        S.gastos = gastos;
+        const antes = JSON.stringify(S.datos.movs), u = Date.now();
+        const chat = F.sumarChat(S.datos.movs, entregas, S.datos.reglas, u);
+        const ia = F.sumarIA(chat.movs, gastos, HOY, u);
+        if (JSON.stringify(ia.movs) === antes) return;
+        S.datos.movs = ia.movs;
+        guardar(); pintar();
+        const vivosAhora = new Set(ia.movs.filter((m) => !m.x).map((m) => m.i));
+        const nuevos = [...chat.nuevos, ...ia.nuevos].filter((m) => vivosAhora.has(m.i)), ids = nuevos.map((m) => m.i);
+        const ya = chat.yaEstaban.length ? `${ids.length ? ". " : ""}Ya contaba como gasto que se repite: ${chat.yaEstaban.map((m) => `${m.d} ${eur(m.c)}`).slice(0, 3).join(", ")}` : "";
+        if (ids.length) avisar(`${ids.length === 1 ? `Apuntado solo: ${eur(nuevos[0].c)} · ${nuevos[0].d}` : `${ids.length} apuntados solos: ${nuevos.slice(0, 3).map((m) => m.d).join(", ")}${ids.length > 3 ? "…" : ""}`}${ya}`, () => borrar(ids));
+        else if (ya) avisar(ya);
+      }));
+  }
+  // Claude deja las facturas con `bandeja plugin entregar`; salen solas en la lista de revisión.
+  function recoger() {
+    if (!bandeja.entregas || !S.leido || S.pegado) return;
+    bandeja.entregas().then((lista) => {
+      const nuevas = (Array.isArray(lista) ? lista : []).filter((e) => e && e.via !== "chat" && String(e.cuando) > (S.datos.visto || ""));
+      if (!nuevas.length || S.pegado) return;
+      // Lo que estés escribiendo en el cuadro de pegar no se pisa.
+      const escrito = $("pegar").querySelector("textarea");
+      if (escrito && escrito.value.trim()) return;
+      const lineas = F.unirLineas(nuevas.reverse().map((e) => (e.datos && Array.isArray(e.datos.lineas) ? e.datos.lineas : [])));
+      S.entrega = String(nuevas[nuevas.length - 1].cuando);
+      leerPegado(lineas.join("\n"));
+      $("pegar").hidden = false;
+      if (!S.pegado.filas.length) visto();
+    }).catch(() => null); // sin entregas, se pega a mano
+  }
+  // Revisada (apuntada o descartada): no vuelve a salir.
+  function visto() {
+    if (!S.entrega) return;
+    S.datos.visto = S.entrega;
+    S.entrega = "";
+    guardar();
+  }
+
+  // --- las cuatro pestañas --------------------------------------------------------------------------------
+  const PERIODOS = [["mes", "Este mes"], ["anio", "Este año"], ["todo", "Desde el principio"]];
+  const desde = () => (S.periodo === "mes" ? `${HOY.slice(0, 7)}-01` : S.periodo === "anio" ? `${HOY.slice(0, 4)}-01-01` : "");
+  const calcular = (extra) => F.cifras(S.datos.movs, { proyecto: S.proyecto, desde: desde(), hasta: HOY, ...extra });
+  const selPeriodo = () => el("div", { class: "periodo" }, opciones(PERIODOS, S.periodo, "Periodo", (v) => { S.periodo = v; pintar(); }));
+  const fila = (nombre, valor, { abrir, clase, pie } = {}) => el(abrir ? "button" : "div", {
+    class: `fila ${clase || ""}`, type: abrir ? "button" : null, "aria-expanded": abrir ? String(S.abierta === abrir) : null, "data-foco": abrir,
+    onclick: abrir ? () => { S.abierta = S.abierta === abrir ? "" : abrir; pintar(abrir); } : null,
+  }, el("span", {}, nombre, pie ? el("small", {}, pie) : null), el("span", { class: `n ${valor < 0 ? "mal" : ""}` }, eur(valor)));
+  // Por qué un apunte está en esa cifra: su categoría y la cuenta contable donde va.
+  function porQue(x) {
+    if (x.m.t === "asiento") return "libro diario";
+    if (!x.cta) return F.TIPOS[x.m.t];
+    const cat = [...F.CATEGORIAS, ...F.INGRESOS].find((c) => c[0] === x.m.k);
+    return `${x.cta === "681" ? "Desgaste del equipo" : cat ? cat[1] : F.TIPOS[x.m.t]} (cuenta ${x.cta})`;
+  }
+  const veces = (n) => `${n} ${n === 1 ? "apunte" : "apuntes"}`;
+  // Los apuntes que justifican una cifra.
+  const justificantes = (apuntes) => el("div", { class: "sub" },
+    [...apuntes].reverse().slice(0, 100).map((x) => fila(x.m.d, x.v, { pie: `${fecha(x.f)} · ${x.m.p} · ${porQue(x)}${x.m.r ? " · se repite" : ""}` })),
+    apuntes.length > 100 ? el("p", { class: "gris" }, `Y ${apuntes.length - 100} más en Movimientos.`) : null);
+
+  function mensual(movs) {
+    const todos = movs.filter((m) => m.r && !m.x && !(m.h && m.h <= HOY) && (!S.proyecto || m.p === S.proyecto));
+    const s = todos.filter((m) => m.t === "gasto");
+    return { todos, s, total: s.reduce((t, m) => t + (m.r === "y" ? Math.round(m.c / 12) : m.c), 0) };
+  }
+  function frasePyg(c) {
+    if (!c.ingresos && !c.gastos) return "En este periodo no hay ingresos ni gastos.";
+    const cats = new Map();
+    for (const l of F.LINEAS_PYG) for (const x of c.pyg[l[0]].apuntes) if (x.cta[0] === "6") cats.set(x.cta, (cats.get(x.cta) || 0) + x.v);
+    const top = [...cats].sort((a, b) => b[1] - a[1])[0];
+    let t = `${c.resultado < 0 ? `Vas perdiendo ${eur(-c.resultado)}` : `Vas ganando ${eur(c.resultado)}`}: han entrado ${eur(c.ingresos)} y has gastado ${eur(c.gastos)}.`;
+    if (top && c.gastos > 0) t += ` Lo que más pesa: ${(F.CUENTAS[top[0]] || top[0]).toLowerCase()} (${Math.round((top[1] / c.gastos) * 100)} %).`;
+    const [a, m] = HOY.split("-").map(Number);
+    const antes = F.sumaMeses(`${HOY.slice(0, 7)}-01`, -1);
+    const este = calcular({ desde: `${HOY.slice(0, 7)}-01` }).gastos;
+    const previo = calcular({ desde: antes, hasta: F.sumaDias(`${a}-${String(m).padStart(2, "0")}-01`, -1) }).gastos;
+    if (previo) t += ` Este mes llevas ${eur(este)} de gasto; el pasado fueron ${eur(previo)}.`;
+    return t;
+  }
+  function fraseBalance(c) {
+    if (!c.libro.length) return "Aún no hay nada apuntado.";
+    const equipo = c.balance.activo.filter((x) => x.cta[0] === "2").reduce((t, x) => t + x.v, 0);
+    const res = c.balance.patrimonio.find((x) => x.cta === "129");
+    return [`Has puesto ${eur(c.invertido)}`, equipo ? `tienes equipo que hoy vale ${eur(equipo)}` : "", c.caja >= 0 ? `quedan ${eur(c.caja)} en la cuenta` : `la cuenta está en ${eur(c.caja)}`,
+      c.balance.totalPasivo ? `debes ${eur(c.balance.totalPasivo)}` : "", res ? (res.v < 0 ? `y ${eur(-res.v)} se han ido en gastos` : `y has ganado ${eur(res.v)}`) : ""].filter(Boolean).join(", ") + ".";
+  }
+  const explicar = (c) => el("div", { class: "acc" }, el("button", { type: "button", onclick: () => proponer(
+    `Explícame mis finanzas${S.proyecto ? ` del proyecto ${S.proyecto}` : ""} en lenguaje llano y dime qué mirar o recortar. Cifras (${PERIODOS.find((p) => p[0] === S.periodo)[1]}):\n`
+    + F.LINEAS_PYG.map((l) => `${l[1]}: ${eur(c.pyg[l[0]].total)}`).join("\n")
+    + `\nResultado: ${eur(c.resultado)}\nInvertido: ${eur(c.invertido)}\nEn la cuenta: ${eur(c.caja)}\n\nGastos que se repiten:\n${mensual(S.datos.movs).s.slice(0, 30).map((m) => `- ${m.d}: ${eur(m.c)} ${m.r === "m" ? "al mes" : "al año"}`).join("\n")}`,
+  ) }, "Que Claude me lo explique"));
+
+  function verResumen(c) {
+    const usados = conMovimientos();
+    const porProyecto = S.proyecto ? [] : proyectos().filter((p) => usados.has(p)).map((p) => [p, calcular({ proyecto: p })]);
+    const meses = [...Array(6)].map((_, i) => F.sumaMeses(`${HOY.slice(0, 7)}-01`, i - 5).slice(0, 7));
+    const por = meses.map((m) => calcular({ desde: `${m}-01`, hasta: m === HOY.slice(0, 7) ? HOY : F.sumaDias(F.sumaMeses(`${m}-01`, 1), -1) }));
+    const tope = Math.max(1, ...por.map((x) => Math.max(x.gastos, x.ingresos)));
+    const alto = (v) => `height:${Math.max(v > 0 ? 2 : 0, Math.round((v / tope) * 100))}%`;
+    const fijos = mensual(S.datos.movs);
+    return [
+      porProyecto.length ? [el("h2", {}, "Por proyecto"), porProyecto.map(([p, x]) => el("button", { type: "button", class: "fila", onclick: () => { S.proyecto = p; pintar(); } },
+        el("span", {}, p, el("small", {}, `Invertido ${eur(x.invertido)} · gastado ${eur(x.gastos)} · ingresado ${eur(x.ingresos)}${x.invertido > 0 ? ` · recuperado ${Math.round((x.ingresos / x.invertido) * 100)} %` : ""}`)),
+        el("span", { class: `n ${x.resultado < 0 ? "mal" : "bien"}` }, eur(x.resultado))))] : null,
+      el("h2", {}, "Últimos 6 meses · gasto e ingreso"),
+      el("div", { class: "barras", role: "img", "aria-label": meses.map((m, i) => `${MESES[Number(m.slice(5)) - 1]}: gasto ${eur(por[i].gastos)}, ingreso ${eur(por[i].ingresos)}`).join("; ") },
+        por.map((x, i) => el("div", { class: "mes", title: `Gasto ${eur(x.gastos)} · ingreso ${eur(x.ingresos)}` }, el("i", { style: alto(x.gastos) }), el("i", { class: "ing", style: alto(x.ingresos) }), ))),
+      el("div", { class: "ejes" }, meses.map((m, i) => el("span", {}, `${MESES[Number(m.slice(5)) - 1]} ${eur(por[i].gastos)}`))),
+      fijos.todos.length ? [el("h2", {}, `Se repite solo · ${eur(fijos.total)} de gasto al mes`), fijos.todos.map((m) => el("div", { class: "fila" },
+        el("span", {}, m.d, el("small", {}, `${m.p} · ${F.TIPOS[m.t]} · ${m.r === "m" ? "cada mes" : "cada año"} desde el ${fecha(m.f)}${origen(m)}`)),
+        el("span", { class: "n" }, eur(m.c), el("button", { type: "button", class: "lnk", onclick: () => {
+          retocar(m.i, (v) => { v.h = HOY; });
+          avisar(`«${m.d}» ya no se apuntará más`, () => retocar(m.i, (v) => { delete v.h; }));
+        } }, "Dar de baja"))))] : null,
+    ];
+  }
+  function verPyg(c) {
+    return [selPeriodo(), el("div", { class: "explica" }, frasePyg(c)),
+      F.LINEAS_PYG.map((l) => {
+        const { total, apuntes } = c.pyg[l[0]];
+        if (!apuntes.length) return null;
+        const ingreso = l[0] === "ventas" || l[0] === "otrosing";
+        return [fila(l[1], ingreso ? total : -total, { abrir: l[0], pie: `${veces(apuntes.length)} · toca para verlos` }), S.abierta === l[0] ? justificantes(apuntes) : null];
+      }),
+      fila(c.resultado < 0 ? "Pérdidas" : "Beneficio", c.resultado, { clase: "total" }), explicar(c)];
+  }
+  function verBalance(c) {
+    const b = c.balance;
+    const grupo = (titulo, filas) => [filas.map((x) => {
+      const id = `b-${titulo}-${x.cta}`;
+      const pie = x.cta === "129" ? "Ingresos menos gastos desde el principio; el detalle, en Pérdidas y ganancias" : `${veces(x.apuntes.length)} · toca para verlos`;
+      // El signo de cada apunte, visto desde el lado en que está la cuenta.
+      const signo = titulo === "activo" ? 1 : -1;
+      return [fila(x.nombre, x.v, { abrir: x.apuntes.length ? id : null, pie }), S.abierta === id ? justificantes(x.apuntes.map((a) => ({ f: a.f, m: a.m, v: a.v * signo }))) : null];
+    })];
+    const cuadra = b.totalActivo === b.totalPasivo + b.totalPatrimonio;
+    return [el("div", { class: "explica" }, fraseBalance(c)),
+      el("div", { class: "dos" },
+        el("div", {}, el("h2", {}, "Lo que tienes"), grupo("activo", b.activo), fila("Total", b.totalActivo, { clase: "total" })),
+        el("div", {}, el("h2", {}, "De dónde ha salido"), grupo("pasivo", b.pasivo), grupo("patrimonio", b.patrimonio), fila("Total", b.totalPasivo + b.totalPatrimonio, { clase: "total" }))),
+      el("p", { class: cuadra ? "bien" : "mal" }, cuadra ? `✓ Cuadra a ${fecha(HOY)}: las dos columnas suman lo mismo.` : "No cuadra: revisa lo importado del libro diario."),
+      explicar(c)];
+  }
+  function copiar(texto) {
+    const t = el("textarea", { "aria-label": "Libro diario en CSV", readonly: "readonly" });
+    t.value = texto;
+    $("cuerpo").append(t); t.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (_) { /* se copia a mano */ }
+    if (ok) t.remove();
+    avisar(ok ? "Libro diario copiado. Pégalo en un fichero .csv." : "Selecciónalo y cópialo a mano.");
+  }
+  const origen = (m) => (String(m.i).startsWith("c:") ? " · de un chat" : String(m.i).startsWith("a:") ? ` · apuntado solo${m.s ? " cada mes" : ""}${m.n && m.c === m.ac ? ` (${m.n})` : ""}` : "");
+  function verMovimientos() {
+    const q = F.llano(S.buscar);
+    const lista = vivos().filter((m) => (!S.proyecto || m.p === S.proyecto) && (!q || F.llano(`${m.d} ${m.p}`).includes(q))).sort((a, b) => (a.f < b.f ? 1 : a.f > b.f ? -1 : (b.u || 0) - (a.u || 0)));
+    return [
+      el("div", { class: "acc" }, el("button", { type: "button", onclick: () => copiar(F.csvLibro(S.datos.movs.filter((m) => !S.proyecto || m.p === S.proyecto), HOY)) }, "Copiar libro diario (para la gestoría)")),
+      el("input", { type: "search", value: S.buscar, placeholder: "Buscar por concepto o proyecto", "aria-label": "Buscar", "data-foco": "buscar", oninput: (e) => { S.buscar = e.target.value; pintar("buscar"); } }),
+      lista.length ? null : el("p", { class: "gris" }, q ? "Nada con ese nombre." : "Nada apuntado todavía."),
+      lista.slice(0, 200).map((m) => [
+        el("button", { type: "button", class: "fila", "aria-expanded": String(S.editando === m.i), "data-foco": `m-${m.i}`, onclick: () => { S.editando = S.editando === m.i ? 0 : m.i; pintar(`m-${m.i}`); } },
+          el("span", {}, m.d, el("small", {}, `${fecha(m.f)} · ${m.p} · ${m.t === "asiento" ? "libro diario" : F.TIPOS[m.t]}${m.r ? (m.h ? " · repetido hasta " + fecha(m.h) : m.r === "m" ? " · cada mes" : " · cada año") : ""}${origen(m)}`)),
+          el("span", { class: "n" }, eur(m.c))),
+        S.editando === m.i ? editor(m) : null,
+      ]),
+      lista.length > 200 ? el("p", { class: "gris" }, `Se enseñan los 200 últimos de ${lista.length}: busca para llegar al resto.`) : null,
+    ];
+  }
+  // Un importe nuevo en algo que se repite vale desde la próxima vez: lo ya pagado no cambia.
+  const porId = (id) => S.datos.movs.find((x) => x.i === id);
+  function retocar(id, cambio) {
+    const m = porId(id);
+    if (!m) return;
+    cambio(m);
+    m.u = Date.now();
+    guardar();
+    pintar();
+  }
+  function cambiarImporte(m, c) {
+    const paso = m.r === "y" ? 12 : 1;
+    if (!m.r || m.h || !F.ocurrencias(m, HOY).length) { m.c = c; m.u = Date.now(); guardar(); pintar(); return; }
+    let n = 1;
+    while (F.sumaMeses(m.f, n * paso) <= HOY) n++;
+    const antes = m.c;
+    const { i, u, v, o, q, qh, ...copia } = m; // la copia es tuya, no del chat
+    m.h = HOY; m.u = Date.now();
+    const id = nuevoId();
+    S.datos.movs.push({ ...copia, c, f: F.sumaMeses(m.f, n * paso), i: id, u: Date.now() });
+    S.editando = 0;
+    guardar(); pintar();
+    avisar(`${eur(c)} desde la próxima vez (antes ${eur(antes)})`, () => { borrar([id]); retocar(i, (v) => { delete v.h; v.c = c; }); }, "Cambiar también lo pasado");
+  }
+  function editor(m) {
+    const cambiado = () => {
+      if (!nuevos.has(m)) {
+        m.u = Date.now();
+        aprender(m);
+        delete m.tocado;
+        guardar();
+      }
+      pintar();
+    };
+    return el("div", { class: "edit sub" },
+      el("input", { type: "text", value: m.d, maxlength: "80", "aria-label": "Concepto", onchange: (e) => { m.d = e.target.value.trim() || m.d; cambiado(); } }),
+      el("input", { class: "n", type: "text", inputmode: "decimal", value: (m.c / 100).toFixed(2).replace(".", ","), "aria-label": "Importe en euros", disabled: m.t === "asiento" ? "disabled" : null, onchange: (e) => { const c = F.centimos(e.target.value); if (c && Math.abs(c) !== m.c) cambiarImporte(m, Math.abs(c)); } }),
+      m.t === "asiento" ? opciones(paresProyecto().slice(0, -1), m.p, "Proyecto", (v) => { m.p = v; cambiado(); }) : mandos(m, cambiado),
+      el("button", { type: "button", onclick: () => { borrar([m.i]); avisar("Borrado", () => revivir([m.i])); } }, "Borrar"));
+  }
+
+  function pintar(foco) {
+    const c = calcular({ desde: "" });
+    const usados = conMovimientos();
+    poner($("proyectos"), usados.size ? [["", "Todos"], ...proyectos().filter((p) => usados.has(p)).map((p) => [p, p])].map(([v, t]) =>
+      el("button", { type: "button", "aria-pressed": String(S.proyecto === v), onclick: () => { S.proyecto = v; S.abierta = ""; pintar(); } }, t)) : []);
+    poner($("cifras"), [["Invertido por ti", c.invertido], ["Gastado", c.gastos], ["Ingresado", c.ingresos], ["En la cuenta", c.caja]].map(([t, v]) =>
+      el("div", {}, el("b", { class: v < 0 ? "mal" : null }, eur(v)), el("span", {}, t))));
+    poner($("tabs"), [["resumen", "Resumen"], ["pyg", "Pérdidas y ganancias"], ["balance", "Balance"], ["movimientos", "Movimientos"]].map(([v, t]) =>
+      el("button", { type: "button", role: "tab", "aria-selected": String(S.tab === v), "data-foco": `t-${v}`, onclick: () => { S.tab = v; S.abierta = ""; pintar(`t-${v}`); } }, t)));
+    const conPeriodo = calcular();
+    poner($("cuerpo"), S.tab === "resumen" ? verResumen(c) : S.tab === "pyg" ? verPyg(conPeriodo) : S.tab === "balance" ? verBalance(c) : verMovimientos());
+    if (foco) { const n = document.querySelector(`[data-foco="${CSS.escape(foco)}"]`); if (n) { n.focus(); if (n.type === "search") n.setSelectionRange?.(n.value.length, n.value.length); } }
+  }
+
+  $("linea").addEventListener("input", () => { $("error").hidden = true; alEscribir(); });
+  $("linea").addEventListener("keydown", (e) => { if (e.key === "Enter") apuntar(); });
+  $("apuntar").addEventListener("click", apuntar);
+  $("abrirPegar").addEventListener("click", () => { const c = $("pegar"); c.hidden = !c.hidden; if (!c.hidden) pintarPegar(); });
+
+  function cargar() {
+    return bandeja.leer().then((d) => {
+      if (d && Array.isArray(d.movs)) S.datos = F.juntar(S.datos, d);
+      S.leido = true;
+      $("linea").disabled = false; $("apuntar").disabled = false;
+      pintar();
+    });
+  }
+  cargar().then(() => { $("linea").focus(); return recogerSolo(); }).then(recoger).catch(() => fallo("No se pudieron leer tus datos, así que no se guarda nada. Pulsa «Recargar»."));
+  // Los proyectos salen solos de las tareas; sin permiso, se escriben a mano.
+  bandeja.tareas().then((t) => { S.tareas = [...new Set((t || []).map((x) => x.scope).filter(Boolean).map(String))]; if (S.leido) pintar(); }).catch(() => null);
+  addEventListener("focus", () => { HOY = hoyEs(); if (S.leido && !S.editando) cargar().then(recogerSolo).then(recoger).catch(() => null); });
+})();
+</script>
+</body>
+</html>
